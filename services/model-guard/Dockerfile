@@ -1,10 +1,13 @@
 FROM python:3.12.14-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08145c85b262bb63dc0c7522254
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 
-# DLA-4772-1: install security-patched pcre2 (CVE-2026-86145/89157/89161)
-# explicitly; unpinned so Debian point-release removals cannot 404 the
-# build. Drop this layer on the next base digest bump.
+# apt-get upgrade pulls current Debian security fixes 鈥?the pinned
+# base image lags and Trivy fails the build on stale packages.
+# libpcre2-8-0 stays unpinned for DLA-4772-1 (CVE-2026-86145/89157/
+# 89161) so point-release removals cannot 404; drop this layer on
+# the next base digest bump.
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends libpcre2-8-0 \
     && rm -rf /var/lib/apt/lists/*
 
