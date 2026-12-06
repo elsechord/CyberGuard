@@ -2,11 +2,11 @@ FROM python:3.12.14-slim-bookworm@sha256:782412e85d0f0984994c290652577d4018aff08
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 
-# DLA-4772-1: patched pcre2 (10.42-1+deb12u1) is not yet in the pinned base
-# image rebuild (CVE-2026-86145/89157/89161); install it explicitly until the
-# next base digest bump and drop this layer then.
+# DLA-4772-1: install security-patched pcre2 (CVE-2026-86145/89157/89161)
+# explicitly; unpinned so Debian point-release removals cannot 404 the
+# build. Drop this layer on the next base digest bump.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpcre2-8-0=10.42-1+deb12u1 \
+    && apt-get install -y --no-install-recommends libpcre2-8-0 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
